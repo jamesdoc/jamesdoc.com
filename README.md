@@ -15,7 +15,16 @@ Simple static site via [Eleventy](https://www.11ty.dev), deploying to [Netlify](
 
 ## Data
 
-If you want things importing nicely you'll need to get the `.env` file looking right…
+If you want things importing nicely you'll need to get the `.env` file looking right (see `.env_example`)…
+
+### Spotify (albums on /now)
+
+1. Create an app at [developer.spotify.com](https://developer.spotify.com/dashboard) (Development Mode needs a Premium account) and add `http://127.0.0.1:8888/callback` as a redirect URI.
+2. Add `SPOTIFY_CLIENT_ID` and `SPOTIFY_CLIENT_SECRET` to `.env`.
+3. Run `node utils/spotifyAuth.js`, open the URL it prints and approve access.
+4. Copy the printed `SPOTIFY_REFRESH_TOKEN` into `.env` and the Netlify environment variables.
+
+Results are cached in `.cache` for a week; delete `.cache` to force a refetch.
 
 ## Deploying
 
