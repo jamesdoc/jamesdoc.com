@@ -80,40 +80,6 @@ nextEvent = false %} {% endif %}
     </li>
 
     <li>
-      <strong>Albums this month</strong>
-      <div>This month I've been enjoying:</div>
-
-      <ul class="nowList__list">
-        {% for album in lastfm %}
-        <li>
-          <img
-            src="{{ album.image[0]['#text'] }}"
-            alt="{{ album.name }} Cover"
-            loading="lazy"
-            decoding="async"
-            width="34"
-            height="34"
-          />
-          <span
-            ><a href="{{ album.url }}" target="_blank" rel="noopener"
-              ><strong>{{ album.name }}</strong></a
-            >
-            by <em>{{ album.artist.name }}</em></span
-          >
-        </li>
-        {% endfor %}
-      </ul>
-
-      <p>
-        <span class="js-nowPlaying"></span>
-
-        My music listening gets logged to
-        <a href="https://last.fm/user/jamesdoc">Last.fm</a> by
-        <a href="/blog/2022/sleeve">Sleeve</a>.
-      </p>
-    </li>
-
-    <li>
       <strong>Reading list</strong>
 
       <div>

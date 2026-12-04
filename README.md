@@ -15,7 +15,7 @@ Simple static site via [Eleventy](https://www.11ty.dev), deploying to [Netlify](
 
 ## Data
 
-If you want things importing nicely (eg Last.fm) you'll need to get the `.env` file looking right…
+If you want things importing nicely you'll need to get the `.env` file looking right…
 
 ## Deploying
 
