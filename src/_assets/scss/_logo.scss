@@ -29,6 +29,13 @@ $ifes-land-tile: $ifes-land-tile-ratio * 100%;
 // move one whole tile to the right (west to east, as the earth turns)
 $ifes-land-end: math.percentage(math.div($ifes-land-tile-ratio, 1 - $ifes-land-tile-ratio));
 
+// Lincoln helmet: pulled down so its eye opening (at 186,65 in the 324-unit
+// SVG) lands over her eye, rotated until its front edge (sloped 38.6deg at rest) is vertical.
+$lincoln-size: 0.65;
+$lincoln-unit: math.div($lincoln-size, 324);
+$lincoln-helmet-origin: math.percentage(math.div(1 - $lincoln-size, 2) + 186 * $lincoln-unit) math.percentage(math.div(1 - $lincoln-size, 2) + 65 * $lincoln-unit);
+$lincoln-helmet-down: translate(math.percentage(57 * $lincoln-unit), math.percentage(93 * $lincoln-unit)) rotate(51.4deg);
+
 .logo {
   border: none;
   border-radius: 2px;
@@ -223,13 +230,26 @@ $ifes-land-end: math.percentage(math.div($ifes-land-tile-ratio, 1 - $ifes-land-t
   &[href^="https://lincoln"]
   {
     background-color: var(--color-lincolnGreen);
-    background-image: url("/_assets/svg/university-of-lincoln-original.svg");
-    background-size: 65%;
-  }
+    background-image: url("/_assets/svg/lincoln-body.svg");
+    background-size: math.percentage($lincoln-size);
+    position: relative;
 
-  &[href^="https://lincoln"]:hover
-  {
-    background-size: 50%;
+    // Minerva's helmet, on its own layer so it can be pulled down over her face
+    &::after {
+      content: "";
+      background-image: url("/_assets/svg/lincoln-helmet.svg");
+      background-size: math.percentage($lincoln-size);
+      background-repeat: no-repeat;
+      background-position: center center;
+      inset: 0;
+      position: absolute;
+      transform-origin: $lincoln-helmet-origin;
+      transition: transform 0.4s ease-in-out;
+    }
+
+    &:hover::after {
+      transform: $lincoln-helmet-down;
+    }
   }
 
   &[href^="https://ifes"]
