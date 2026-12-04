@@ -1,3 +1,19 @@
+@use "sass:math";
+
+// Beacon rays wipe: geometry of the rays when the logo is at its hover size.
+// The SVG is 118 units tall and the rays occupy y 0-44.89. At hover size
+// the SVG is centred, so the rays start at (1 - size) / 2 of the tile.
+$beacon-hover-size: 0.58; // resting size is 65%
+$beacon-rays-top: math.div(1 - $beacon-hover-size, 2);
+$beacon-rays-height: math.div(44.89, 118) * $beacon-hover-size;
+// One gradient tile = a yellow band + a pink band, each the height of the rays
+$beacon-band-tile-ratio: 2 * $beacon-rays-height;
+$beacon-band-tile: math.percentage($beacon-band-tile-ratio);
+// background-position % moves the image by (1 - tile) * p of the box height.
+// Start with a yellow band exactly over the rays, then move up one whole tile.
+$beacon-band-start: math.percentage(math.div($beacon-rays-top - $beacon-band-tile-ratio, 1 - $beacon-band-tile-ratio));
+$beacon-band-end: math.percentage(math.div($beacon-rays-top - 2 * $beacon-band-tile-ratio, 1 - $beacon-band-tile-ratio));
+
 .logo {
   border: none;
   border-radius: 2px;
@@ -24,9 +40,10 @@
     transition: 0.4s;
 
 
+    // Body of the logo
     &::after {
       content: "";
-      background-image: url("/_assets/svg/beacon.svg");
+      background-image: url("/_assets/svg/beacon-body.svg");
       inset: 0;
       position: absolute;
       background-size: 65%;
@@ -35,19 +52,44 @@
       transition: 0.4s;
     }
 
-    &:hover {
-      background-color: #FFB902;
+    // Rays of the logo: a solid colour shaped by a mask, so the colour can animate
+    &::before {
+      content: "";
+      background-color: #fff;
+      inset: 0;
+      position: absolute;
+      z-index: 1;
+      -webkit-mask-image: url("/_assets/svg/beacon-rays.svg");
+      mask-image: url("/_assets/svg/beacon-rays.svg");
+      -webkit-mask-size: 65%;
+      mask-size: 65%;
+      -webkit-mask-repeat: no-repeat;
+      mask-repeat: no-repeat;
+      -webkit-mask-position: center center;
+      mask-position: center center;
+      transition: 0.4s;
     }
 
-    &:hover::after {background-size: 50%;}
-    // &:hover::before {
-    //   content: "";
-    //   background-color: #000F4F;
-    //   inset: 15% 33% 56%;
-    //   display: inline-block;
-    //   z-index: 1;
-    //   position: absolute;
-    // }
+    &:hover {
+      background-color: #000F4F;
+    }
+
+    &:hover::after {background-size: math.percentage($beacon-hover-size);}
+
+    &:hover::before {
+      -webkit-mask-size: math.percentage($beacon-hover-size);
+      mask-size: math.percentage($beacon-hover-size);
+      background-color: var(--color-beaconPink);
+
+      // Yellow/pink bands, each the height of the rays, scrolling upwards so
+      // each colour wipes up over the last. See $beacon-* maths below.
+      @media (prefers-reduced-motion: no-preference) {
+        background-image: linear-gradient(to bottom, #FFB902 50%, var(--color-beaconPink) 50%);
+        background-size: 100% $beacon-band-tile;
+        background-repeat: repeat-y;
+        animation: beacon-rays 2s linear infinite;
+      }
+    }
   }
 
   &[href^="https://creation"]
@@ -221,4 +263,9 @@
   {
     background-size: 60%;
   }
+}
+
+@keyframes beacon-rays {
+  from { background-position: 0 $beacon-band-start; }
+  to { background-position: 0 $beacon-band-end; }
 }
