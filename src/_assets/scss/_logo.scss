@@ -36,6 +36,15 @@ $lincoln-unit: math.div($lincoln-size, 324);
 $lincoln-helmet-origin: math.percentage(math.div(1 - $lincoln-size, 2) + 186 * $lincoln-unit) math.percentage(math.div(1 - $lincoln-size, 2) + 65 * $lincoln-unit);
 $lincoln-helmet-down: translate(math.percentage(57 * $lincoln-unit), math.percentage(93 * $lincoln-unit)) rotate(51.4deg);
 
+// V&A: geometry of the three parts in the 168x174-unit SVG. The middle part
+// turns on the logo's centre line (x 84), giving an exact mirror image. The
+// outer parts flip on y 86.84, which swaps the V's point (y 128.27) and the
+// A's apex (y 45.40), so the strokes pass through each other's places mid-turn.
+$vam-size: 0.75;
+$vam-unit: math.div($vam-size, 168);
+$vam-top: math.div(1 - 174 * $vam-unit, 2);
+$vam-flip-axis: math.percentage($vam-top + 86.84 * $vam-unit);
+
 .logo {
   border: none;
   border-radius: 2px;
@@ -280,16 +289,83 @@ $lincoln-helmet-down: translate(math.percentage(57 * $lincoln-unit), math.percen
     }
   }
 
+  // V&A: The monogram is three parts (spans added in role.njk):
+  // the V's thick stroke, the V's thin stroke with the &, and the
+  // A's thick stroke. The outer two flip top-to-bottom and the middle
+  // turns side-to-side, so V&A reassembles as its palindrome, A&V.
+  //
+  // The outer parts are two-sided cards: the front is the original stroke and
+  // the back is the mirrored stroke it becomes (the V's and A's thick strokes
+  // aren't quite the same shape), so the turned monogram lands as an exact
+  // mirror image of the logo.
   &[href^="https://vam"]
   {
     background-color: var(--color-vandaTeal);
-    background-image: url("/_assets/svg/v-and-a.svg");
-    background-size: 75%;
-  }
+    position: relative;
+    transition: background-color 0.4s ease-out;
 
-  &[href^="https://vam"]:hover
-  {
-    background-size: 50%;
+    &:hover {
+      background-color: #F359B4;
+    }
+
+    .logo__part {
+      inset: 0;
+      position: absolute;
+      transform-style: preserve-3d;
+      transition: transform 1.5s cubic-bezier(0.65, 0, 0.35, 1);
+    }
+
+    .logo__part,
+    .logo__part::before,
+    .logo__part::after {
+      background-size: math.percentage($vam-size);
+      background-repeat: no-repeat;
+      background-position: center center;
+    }
+
+    .logo__part--left,
+    .logo__part--right {
+      transform-origin: 50% $vam-flip-axis;
+
+      &::before,
+      &::after {
+        content: "";
+        inset: 0;
+        position: absolute;
+        -webkit-backface-visibility: hidden;
+        backface-visibility: hidden;
+      }
+
+      &::after {
+        transform: rotateX(180deg);
+        transform-origin: 50% $vam-flip-axis;
+      }
+    }
+
+    .logo__part--left::before {background-image: url("/_assets/svg/v-and-a-left.svg");}
+    .logo__part--left::after {background-image: url("/_assets/svg/v-and-a-left-back.svg");}
+    .logo__part--right::before {background-image: url("/_assets/svg/v-and-a-right.svg");}
+    .logo__part--right::after {background-image: url("/_assets/svg/v-and-a-right-back.svg");}
+
+    .logo__part--middle {
+      background-image: url("/_assets/svg/v-and-a-middle.svg");
+      transform-origin: 50% 50%;
+    }
+
+    // Hovering turns it to A&V and holds; moving off turns it back to V&A
+    @media (prefers-reduced-motion: no-preference) {
+      &:hover .logo__part--left {
+        transform: perspective(600px) rotateX(180deg);
+      }
+
+      &:hover .logo__part--middle {
+        transform: perspective(600px) rotateY(180deg);
+      }
+
+      &:hover .logo__part--right {
+        transform: perspective(600px) rotateX(-180deg);
+      }
+    }
   }
 
   &[href^="https://www.sparks"]

@@ -6,6 +6,12 @@
   rel="noopener"
 >
   {{ job.name }}
+  {%- if "vam.ac.uk" in job.url %}
+  {#- The monogram's three parts turn separately on hover; see _logo.scss -#}
+  <span class="logo__part logo__part--left" aria-hidden="true"></span>
+  <span class="logo__part logo__part--middle" aria-hidden="true"></span>
+  <span class="logo__part logo__part--right" aria-hidden="true"></span>
+  {%- endif %}
 </a>
 
 <div>
