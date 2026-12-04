@@ -14,6 +14,21 @@ $beacon-band-tile: math.percentage($beacon-band-tile-ratio);
 $beacon-band-start: math.percentage(math.div($beacon-rays-top - $beacon-band-tile-ratio, 1 - $beacon-band-tile-ratio));
 $beacon-band-end: math.percentage(math.div($beacon-rays-top - 2 * $beacon-band-tile-ratio, 1 - $beacon-band-tile-ratio));
 
+// IFES globe: geometry of the globe within the logo, as fractions of the tile.
+// ifes.svg has viewBox "4 5 390 107"; the globe is a circle at
+// (336.13, 58.44) r 51.18. The logo is centred at $ifes-size of the tile width.
+$ifes-size: 0.8;
+$ifes-unit: math.div($ifes-size, 390);
+$ifes-globe-size: 2 * 51.18 * $ifes-unit;
+$ifes-globe-left: math.div(1 - $ifes-size, 2) + (336.13 - 51.18 - 4) * $ifes-unit;
+$ifes-globe-top: math.div(1 - 107 * $ifes-unit, 2) + (58.44 - 51.18 - 5) * $ifes-unit;
+// ifes-land.svg is 95 units wide (narrower than the 102.36 globe, and wraps round)
+$ifes-land-tile-ratio: math.div(95, 102.36);
+$ifes-land-tile: $ifes-land-tile-ratio * 100%;
+// background-position % moves the image by (1 - tile) * p of the globe width;
+// move one whole tile to the right (west to east, as the earth turns)
+$ifes-land-end: math.percentage(math.div($ifes-land-tile-ratio, 1 - $ifes-land-tile-ratio));
+
 .logo {
   border: none;
   border-radius: 2px;
@@ -221,12 +236,28 @@ $beacon-band-end: math.percentage(math.div($beacon-rays-top - 2 * $beacon-band-t
   {
     background-color: var(--color-ifesBlackcurrent);
     background-image: url("/_assets/svg/ifes.svg");
-    background-size: 40%;
-  }
+    background-size: math.percentage($ifes-size);
+    position: relative;
 
-  &[href^="https://ifes"]:hover
-  {
-    background-size: 25%;
+    // On hover, a spinning globe is laid exactly over the logo's globe: a disc
+    // with a strip of land scrolling sideways inside it. It only exists while
+    // hovered, so the original artwork shows at rest and it snaps back after.
+    @media (prefers-reduced-motion: no-preference) {
+      &:hover::after {
+        content: "";
+        position: absolute;
+        left: math.percentage($ifes-globe-left);
+        top: math.percentage($ifes-globe-top);
+        width: math.percentage($ifes-globe-size);
+        height: math.percentage($ifes-globe-size);
+        border-radius: 50%;
+        background-color: #f2f2f8;
+        background-image: url("/_assets/svg/ifes-land.svg");
+        background-size: $ifes-land-tile 100%;
+        background-repeat: repeat-x;
+        animation: ifes-spin 6s linear infinite;
+      }
+    }
   }
 
   &[href^="https://vam"]
@@ -268,4 +299,9 @@ $beacon-band-end: math.percentage(math.div($beacon-rays-top - 2 * $beacon-band-t
 @keyframes beacon-rays {
   from { background-position: 0 $beacon-band-start; }
   to { background-position: 0 $beacon-band-end; }
+}
+
+@keyframes ifes-spin {
+  from { background-position: 0 0; }
+  to { background-position: $ifes-land-end 0; }
 }
